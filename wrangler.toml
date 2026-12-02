@@ -1,0 +1,24 @@
+name = "repo-docs"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+[vars]
+# Public GitHub App: slug from https://github.com/apps/<slug>, ID from its settings page.
+# Secrets (wrangler secret put): GITHUB_WEBHOOK_SECRET, GITHUB_APP_PRIVATE_KEY (PKCS#8 PEM).
+GITHUB_APP_SLUG = "repodocsgenerator"
+GITHUB_APP_ID = "6030495"
+
+[ai]
+binding = "AI"
+
+# Webhook must answer GitHub within 10s; doc generation runs in the queue consumer (15 min budget).
+[[queues.producers]]
+binding = "JOBS"
+queue = "repo-docs-jobs"
+
+[[queues.consumers]]
+queue = "repo-docs-jobs"
+max_batch_size = 1
+# One job at a time so two pushes don't race on the branch ref.
+max_concurrency = 1
+max_retries = 2
